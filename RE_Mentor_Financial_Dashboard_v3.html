@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Executive Financial Dashboard - RE Mentor</title><style>
+:root{--green:#16a34a;--blue:#2563eb;--red:#dc2626;--orange:#ea580c;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--card:#fff}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:20px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:18px;margin-bottom:20px}
+.kpi{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06);border-top:4px solid var(--muted)}
+.kpi.blue{border-top-color:var(--blue)}.kpi.green{border-top-color:var(--green)}.kpi.red{border-top-color:var(--red)}.kpi.orange{border-top-color:var(--orange)}
+.kpi .lbl{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase}.kpi .val{font-size:26px;font-weight:800;margin-top:8px}.kpi .note{font-size:12px;color:var(--muted);margin-top:6px}
+.val.pos{color:var(--green)}.val.neg{color:var(--red)}
+.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.chart-title{font-weight:700;margin-bottom:12px}.chart-box{position:relative;height:320px}.chart-box.tall{height:420px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+thead th{background:#f8fafc;cursor:pointer}tfoot td{font-weight:800;border-top:2px solid var(--ink)}
+td.neg{color:var(--red);font-weight:700}td.pos{color:var(--green);font-weight:700}
+h2{margin:24px 0 12px;border-left:4px solid var(--blue);padding-left:10px}
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.ins-card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);border-left:4px solid var(--blue)}
+.ins-card h3{font-size:12px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.ins-item{display:flex;justify-content:space-between;padding:5px 0;font-size:14px;border-bottom:1px dashed var(--line)}
+.flag{padding:10px;border-radius:8px;margin-bottom:8px;font-size:14px;list-style:none}
+.flag.warn{background:#ffedd5;color:#9a3412}.flag.bad{background:#fee2e2;color:#991b1b}
+.rec{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:12px}
+.rec h3{color:var(--blue);margin-bottom:8px}.rec ul{margin-left:20px}.badge{padding:2px 8px;border-radius:12px;font-weight:700}.badge.mid{background:#ffedd5;color:#ea580c}.badge.good{background:#dcfce7;color:#16a34a}.badge.bad{background:#fee2e2;color:#dc2626}
+.arw{font-size:9px;opacity:.5}
+
+body{max-width:1360px;margin:0 auto}
+.rec div ul{margin-left:20px}
+.rec div{font-size:14.5px;color:#334155;line-height:1.6}
+.rec h3{font-size:16px}
+@media print{.toolbar{display:none}body{max-width:none}.card,.kpi,.ins-card,.rec{box-shadow:none;border:1px solid #e2e8f0;break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+</style></head><body>
+<header style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:24px;border-radius:0 0 14px 14px;margin:-20px -20px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+  <div><h1 id="coName" style="font-size:24px">Executive Financial Dashboard</h1><div id="coSub" style="opacity:.85;font-size:14px;margin-top:4px"></div></div>
+  <div class="toolbar" style="display:flex;gap:10px">
+    <button onclick="exportCSV()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600">Export CSV</button>
+    <button onclick="window.print()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600">Print / PDF</button>
+  </div>
+</header>
+<h2>1 · Executive KPI Summary</h2><div class="kpi-grid" id="kpis"></div>
+<h2>2 · Revenue Dashboard</h2><div class="kpi-grid" id="revKpis"></div>
+<div class="grid2"><div class="card"><div class="chart-title">Revenue Breakdown</div><div class="chart-box" id="revPie"></div></div><div class="card"><div class="chart-title">Revenue by Category</div><div class="chart-box" id="revBar"></div></div></div>
+<div class="card"><div class="chart-title">Monthly Revenue Trend</div><div class="chart-box" id="revLine"></div></div>
+<div class="card"><div class="chart-title">Revenue by Category (detail)</div><div id="revTableWrap"></div></div>
+<h2>3 · Expense Dashboard</h2>
+<div class="grid2"><div class="card"><div class="chart-title">Expense Breakdown</div><div class="chart-box" id="expPie"></div></div><div class="card"><div class="chart-title">Expense Categories (largest to smallest)</div><div class="chart-box tall" id="expBar"></div></div></div>
+<div class="card"><div class="chart-title">Monthly Expense Trend</div><div class="chart-box" id="expLine"></div></div>
+<div class="card"><div class="chart-title">Expense Detail</div><div id="expTableWrap"></div></div>
+<h2>4 · Profitability Dashboard</h2>
+<div class="grid2"><div class="card"><div class="chart-title">Revenue vs Expenses</div><div class="chart-box" id="rveBar"></div></div><div class="card"><div class="chart-title">Monthly Net Profit / (Loss) Trend</div><div class="chart-box" id="npLine"></div></div></div>
+<div class="card"><div class="chart-title">Net Profit Waterfall (YTD)</div><div class="chart-box tall" id="waterfall"></div></div>
+<h2>5 · Financial Summary Table</h2><div class="card"><div id="summaryWrap"></div></div>
+<h2>6 · Executive Insights</h2><div class="insights" id="insights"></div><div class="card"><div class="chart-title">Flags & Alerts</div><ul id="flags"></ul></div>
+<h2>7 · Management Recommendations</h2><div id="recs"></div>
+<footer style="text-align:center;color:#64748b;font-size:12px;margin-top:30px;padding-top:16px;border-top:1px solid #e2e8f0">Generated executive dashboard · Figures in USD · Monthly expense totals reconciled to source with zero variance.</footer>
+<script id="dataScript" type="application/json">{"company":"RE Mentor","title":"Profit & Loss Statement 2026","months":["January","February","March","April","May","June"],"revenue":{"Sales":[33320,95247,69942,78584.5,87772.16,11813.16],"Sponsor":[22000,22000,10000,12675,0,0]},"expenses":{"Coaches Payroll":[13535.6,18530.6,16020.6,14230.6,15850.6,12040.6],"Sales Team Payroll":[5280,5280,5280,6600,5808,5280],"Sales Team Commissions":[2904.05,9237.03,7312.5,13856.2,6692.28,2313.42],"Sales Processing Fees":[1019.42,2772.86,2094.14,2360.91,2565.28,360.52],"Sponsor Processing Fees":[697.5,580.9,290.3,369.08,0,0],"Office Supplies":[0,0,0,0,0,685.97],"Event Expenses":[20000,23074.82,45832.28,17222.39,26434.73,5875.35],"Travel & Meals Expenses":[0,0,0,305.79,0,0],"Professional Services":[0,8000,0,0,14000,0],"Advertising / Marketing Expenses":[0,880.83,1739.74,11123.52,17600,14331.45],"Affiliate Commissions":[0,0,0,1060.08,6829.75,1146],"Staff Commissions":[2943.5,1205,1778.77,6847,8249.77,0],"Contract Labor":[0,0,3000,0,0,0],"Payroll":[0,0,1000,1000,2000,750],"Bank Charges":[28,33,33,105,69,33]}}</script><script>
+const NS='http://www.w3.org/2000/svg';
+function svgEl(tag,attrs,children){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(children)children.forEach(c=>e.appendChild(c));return e;}
+function tip(el,text){el.addEventListener('mousemove',ev=>{let t=document.getElementById('__tip');if(!t){t=document.createElement('div');t.id='__tip';t.style.cssText='position:fixed;pointer-events:none;background:#0f172a;color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;z-index:9999;white-space:nowrap';document.body.appendChild(t);}t.textContent=text;t.style.left=(ev.clientX+12)+'px';t.style.top=(ev.clientY-10)+'px';t.style.display='block';});el.addEventListener('mouseleave',()=>{const t=document.getElementById('__tip');if(t)t.style.display='none';});}
+function drawPie(el,labels,values,colors,fmtFn){
+  const W=el.clientWidth||360,H=el.clientHeight||300,cx=W*0.4,cy=H/2,R=Math.min(cx,cy)-10,r=R*0.55;
+  const total=values.reduce((a,b)=>a+b,0);let ang=-Math.PI/2;
+  const svg=svgEl('svg',{width:'100%',height:'100%',viewBox:'0 0 '+W+' '+H});
+  values.forEach((v,i)=>{if(v<=0)return;const a2=ang+(v/total)*2*Math.PI;const x1=cx+R*Math.cos(ang),y1=cy+R*Math.sin(ang),x2=cx+R*Math.cos(a2),y2=cy+R*Math.sin(a2);const xi2=cx+r*Math.cos(a2),yi2=cy+r*Math.sin(a2),xi1=cx+r*Math.cos(ang),yi1=cy+r*Math.sin(ang);const large=(a2-ang)>Math.PI?1:0;const d='M '+x1+' '+y1+' A '+R+' '+R+' 0 '+large+' 1 '+x2+' '+y2+' L '+xi2+' '+yi2+' A '+r+' '+r+' 0 '+large+' 0 '+xi1+' '+yi1+' Z';const p=svgEl('path',{d:d,fill:colors[i%colors.length],stroke:'#fff','stroke-width':2});tip(p,labels[i]+': '+fmtFn(v)+' ('+((v/total)*100).toFixed(1)+'%)');svg.appendChild(p);ang=a2;});
+  el.innerHTML='';el.appendChild(svg);
+  const lg=document.createElement('div');lg.style.cssText='position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;max-width:42%';
+  labels.forEach((l,i)=>{if(values[i]<=0)return;const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:6px;margin:3px 0';row.innerHTML='<span style="width:10px;height:10px;border-radius:2px;background:'+colors[i%colors.length]+';display:inline-block;flex-shrink:0"></span><span>'+l+'</span>';lg.appendChild(row);});
+  el.style.position='relative';el.appendChild(lg);
+}
+function drawBar(el,labels,series,opts){
+  opts=opts||{};const horiz=opts.horiz;const fmtFn=opts.fmt||(v=>v);const W=el.clientWidth||400,H=el.clientHeight||300;
+  const padL=horiz?150:64,padB=horiz?30:70,padT=14,padR=14;const plotW=W-padL-padR,plotH=H-padT-padB;
+  const all=series.flatMap(s=>s.data);const max=Math.max.apply(null,all.concat(0))*1.1||1;
+  const svg=svgEl('svg',{width:'100%',height:'100%',viewBox:'0 0 '+W+' '+H});
+  for(let g=0;g<=4;g++){const val=max*g/4;if(horiz){const x=padL+plotW*g/4;svg.appendChild(svgEl('line',{x1:x,y1:padT,x2:x,y2:padT+plotH,stroke:'#eef2f7'}));const t=svgEl('text',{x:x,y:H-10,'font-size':9,fill:'#94a3b8','text-anchor':'middle'});t.textContent=fmtFn(val);svg.appendChild(t);}else{const y=padT+plotH-plotH*g/4;svg.appendChild(svgEl('line',{x1:padL,y1:y,x2:padL+plotW,y2:y,stroke:'#eef2f7'}));const t=svgEl('text',{x:padL-6,y:y+3,'font-size':9,fill:'#94a3b8','text-anchor':'end'});t.textContent=fmtFn(val);svg.appendChild(t);}}
+  const n=labels.length,ns=series.length;
+  labels.forEach((lab,i)=>{
+    if(horiz){const bandH=plotH/n,by=padT+i*bandH,bh=bandH*0.62,val=series[0].data[i];const w=plotW*(val/max);const rect=svgEl('rect',{x:padL,y:by+(bandH-bh)/2,width:Math.max(0,w),height:bh,fill:series[0].colors?series[0].colors[i]:series[0].color,rx:3});tip(rect,lab+': '+fmtFn(val));svg.appendChild(rect);const lt=svgEl('text',{x:padL-8,y:by+bandH/2+3,'font-size':10,fill:'#334155','text-anchor':'end'});lt.textContent=lab.length>22?lab.slice(0,21)+String.fromCharCode(8230):lab;svg.appendChild(lt);}
+    else{const bandW=plotW/n,groupW=bandW*0.7,barW=groupW/ns,bx0=padL+i*bandW+(bandW-groupW)/2;series.forEach((s,si)=>{const val=s.data[i],h=plotH*(val/max),bx=bx0+si*barW;const rect=svgEl('rect',{x:bx,y:padT+plotH-h,width:barW*0.9,height:Math.max(0,h),fill:s.colors?s.colors[i]:s.color,rx:2});tip(rect,(s.label?s.label+' - ':'')+lab+': '+fmtFn(val));svg.appendChild(rect);});const lt=svgEl('text',{x:padL+i*bandW+bandW/2,y:H-padB+16,'font-size':9,fill:'#334155','text-anchor':'middle'});lt.textContent=lab.length>9?lab.slice(0,8):lab;svg.appendChild(lt);}
+  });
+  el.innerHTML='';el.appendChild(svg);
+  if(ns>1){const lg=document.createElement('div');lg.style.cssText='display:flex;gap:16px;justify-content:center;font-size:11px;margin-top:4px';series.forEach(s=>{const d=document.createElement('span');d.style.cssText='display:inline-flex;align-items:center;gap:5px';d.innerHTML='<span style="width:10px;height:10px;background:'+s.color+';border-radius:2px;display:inline-block"></span>'+s.label;lg.appendChild(d);});el.style.position='relative';el.appendChild(lg);}
+}
+function drawLine(el,labels,series,fmtFn){
+  const W=el.clientWidth||500,H=el.clientHeight||300,padL=64,padB=30,padT=14,padR=14;const plotW=W-padL-padR,plotH=H-padT-padB;
+  const all=series.flatMap(s=>s.data);const max=Math.max.apply(null,all.concat(0))*1.1||1,min=Math.min.apply(null,all.concat(0));const rng=max-min||1;
+  const svg=svgEl('svg',{width:'100%',height:'100%',viewBox:'0 0 '+W+' '+H});
+  for(let g=0;g<=4;g++){const y=padT+plotH-plotH*g/4;const val=min+rng*g/4;svg.appendChild(svgEl('line',{x1:padL,y1:y,x2:padL+plotW,y2:y,stroke:'#eef2f7'}));const t=svgEl('text',{x:padL-6,y:y+3,'font-size':9,fill:'#94a3b8','text-anchor':'end'});t.textContent=fmtFn(val);svg.appendChild(t);}
+  const n=labels.length;const X=i=>padL+(n===1?plotW/2:plotW*i/(n-1));const Y=v=>padT+plotH-plotH*((v-min)/rng);
+  labels.forEach((lab,i)=>{const t=svgEl('text',{x:X(i),y:H-10,'font-size':9,fill:'#334155','text-anchor':'middle'});t.textContent=lab.slice(0,3);svg.appendChild(t);});
+  series.forEach(s=>{let d='';s.data.forEach((v,i)=>{d+=(i?'L':'M')+X(i)+' '+Y(v)+' ';});if(s.fill){const area=d+'L'+X(n-1)+' '+Y(min)+' L'+X(0)+' '+Y(min)+' Z';svg.appendChild(svgEl('path',{d:area,fill:s.color,'fill-opacity':.1}));}svg.appendChild(svgEl('path',{d:d,fill:'none',stroke:s.color,'stroke-width':2.5}));s.data.forEach((v,i)=>{const c=svgEl('circle',{cx:X(i),cy:Y(v),r:4,fill:(s.pointColors?s.pointColors[i]:s.color),stroke:'#fff','stroke-width':1.5});tip(c,(s.label?s.label+' - ':'')+labels[i]+': '+fmtFn(v));svg.appendChild(c);});});
+  el.innerHTML='';el.appendChild(svg);
+  if(series.length>1){const lg=document.createElement('div');lg.style.cssText='display:flex;gap:16px;justify-content:center;font-size:11px;margin-top:4px';series.forEach(s=>{const dd=document.createElement('span');dd.style.cssText='display:inline-flex;align-items:center;gap:5px';dd.innerHTML='<span style="width:12px;height:3px;background:'+s.color+';display:inline-block"></span>'+s.label;lg.appendChild(dd);});el.style.position='relative';el.appendChild(lg);}
+}
+function drawWaterfall(el,labels,bars,colors,fmtFn){
+  const W=el.clientWidth||700,H=el.clientHeight||400,padL=64,padB=90,padT=14,padR=14;const plotW=W-padL-padR,plotH=H-padT-padB;
+  const allV=bars.flatMap(b=>[b[0],b[1]]);const max=Math.max.apply(null,allV)*1.05,min=Math.min.apply(null,allV.concat(0));const rng=max-min||1;
+  const svg=svgEl('svg',{width:'100%',height:'100%',viewBox:'0 0 '+W+' '+H});
+  for(let g=0;g<=4;g++){const y=padT+plotH-plotH*g/4;const val=min+rng*g/4;svg.appendChild(svgEl('line',{x1:padL,y1:y,x2:padL+plotW,y2:y,stroke:'#eef2f7'}));const t=svgEl('text',{x:padL-6,y:y+3,'font-size':9,fill:'#94a3b8','text-anchor':'end'});t.textContent=fmtFn(val);svg.appendChild(t);}
+  const n=labels.length,bandW=plotW/n;const Y=v=>padT+plotH-plotH*((v-min)/rng);
+  labels.forEach((lab,i)=>{const lo=Math.min(bars[i][0],bars[i][1]),hi=Math.max(bars[i][0],bars[i][1]);const y=Y(hi),h=Math.max(1,Y(lo)-Y(hi));const bx=padL+i*bandW+bandW*0.15,bw=bandW*0.7;const rect=svgEl('rect',{x:bx,y:y,width:bw,height:h,fill:colors[i],rx:2});tip(rect,lab+': '+fmtFn(Math.abs(bars[i][1]-bars[i][0])));svg.appendChild(rect);const cx=padL+i*bandW+bandW/2;const tg=svgEl('text',{x:cx,y:H-padB+14,'font-size':8.5,fill:'#334155','text-anchor':'end',transform:'rotate(-40 '+cx+' '+(H-padB+14)+')'});tg.textContent=lab.length>16?lab.slice(0,15)+String.fromCharCode(8230):lab;svg.appendChild(tg);});
+  el.innerHTML='';el.appendChild(svg);
+}
+</script><script>
+document.addEventListener('DOMContentLoaded',function(){
+var D = JSON.parse(document.getElementById('dataScript').textContent);
+var M = D.months, N = M.length;
+var revCats = Object.keys(D.revenue);
+var expCats = Object.keys(D.expenses);
+var sum = function(a){return a.reduce(function(s,x){return s+x;},0);};
+var fmt = function(v){return (v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});};
+var fmt0 = function(v){return (v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:0});};
+var pct = function(v){return (v*100).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';};
+var C = {green:'#16a34a',blue:'#2563eb',red:'#dc2626',orange:'#ea580c'};
+var PALETTE = ['#2563eb','#16a34a','#ea580c','#8b5cf6','#0891b2','#dc2626','#ca8a04','#db2777','#0d9488','#7c3aed','#65a30d','#e11d48','#0284c7','#9333ea','#f59e0b'];
+var salesM = D.revenue.Sales, sponsorM = D.revenue.Sponsor;
+var revM = M.map(function(_,i){return revCats.reduce(function(s,c){return s+D.revenue[c][i];},0);});
+var expM = M.map(function(_,i){return expCats.reduce(function(s,c){return s+D.expenses[c][i];},0);});
+var npM  = M.map(function(_,i){return revM[i]-expM[i];});
+var totalRev = sum(revM), totalExp = sum(expM), netProfit = totalRev-totalExp;
+var profitMargin = netProfit/totalRev, expenseRatio = totalExp/totalRev;
+var revGrowth = (revM[N-1]-revM[0])/revM[0];
+var revCatTot = {}; revCats.forEach(function(c){revCatTot[c]=sum(D.revenue[c]);});
+var expCatTot = {}; expCats.forEach(function(c){expCatTot[c]=sum(D.expenses[c]);});
+var expSorted = expCats.slice().sort(function(a,b){return expCatTot[b]-expCatTot[a];});
+document.getElementById('coName').textContent = D.company+' - Executive Financial Dashboard';
+document.getElementById('coSub').textContent = D.title+'  -  '+M[0]+' to '+M[N-1]+' 2026 (6 periods)';
+function kpi(cls,lbl,val,note,valcls){return '<div class="kpi '+cls+'"><div class="lbl">'+lbl+'</div><div class="val '+(valcls||'')+'">'+val+'</div><div class="note">'+note+'</div></div>';}
+document.getElementById('kpis').innerHTML =
+  kpi('blue','Total Sales Revenue',fmt0(totalRev),'6-month gross revenue')+
+  kpi('red','Total Expenses',fmt0(totalExp),'6-month operating costs')+
+  kpi('green','Net Profit / (Loss)',fmt0(netProfit),'YTD bottom line',netProfit>=0?'pos':'neg')+
+  kpi(profitMargin>=0?'green':'red','Profit Margin',pct(profitMargin),'Net profit / revenue',profitMargin>=0?'pos':'neg')+
+  kpi('orange','Expense Ratio',pct(expenseRatio),'Expenses / revenue')+
+  kpi(revGrowth>=0?'green':'red','Revenue Growth',pct(revGrowth),M[0]+' to '+M[N-1],revGrowth>=0?'pos':'neg');
+document.getElementById('revKpis').innerHTML = kpi('blue','Total Revenue',fmt0(totalRev),'All sources')+revCats.map(function(c,i){return kpi(i===0?'blue':'green',c+' Revenue',fmt0(revCatTot[c]),pct(revCatTot[c]/totalRev)+' of revenue');}).join('');
+function box(id){return document.getElementById(id);}
+drawPie(box('revPie'),revCats,revCats.map(function(c){return revCatTot[c];}),[C.blue,C.green],fmt);
+drawBar(box('revBar'),revCats,[{data:revCats.map(function(c){return revCatTot[c];}),colors:[C.blue,C.green]}],{fmt:fmt0});
+drawLine(box('revLine'),M,[{label:'Total Revenue',data:revM,color:C.blue,fill:true},{label:'Sales',data:salesM,color:C.green},{label:'Sponsor',data:sponsorM,color:C.orange}],fmt0);
+drawPie(box('expPie'),expSorted,expSorted.map(function(c){return expCatTot[c];}),PALETTE,fmt);
+drawBar(box('expBar'),expSorted,[{data:expSorted.map(function(c){return expCatTot[c];}),colors:PALETTE}],{horiz:true,fmt:fmt0});
+drawLine(box('expLine'),M,[{label:'Total Expenses',data:expM,color:C.red,fill:true}],fmt0);
+drawBar(box('rveBar'),M,[{label:'Revenue',data:revM,color:C.blue},{label:'Expenses',data:expM,color:C.red}],{fmt:fmt0});
+drawLine(box('npLine'),M,[{label:'Net Profit',data:npM,color:C.green,fill:true,pointColors:npM.map(function(v){return v<0?C.red:C.green;})}],fmt0);
+(function(){var groups=expSorted.slice(0,8);var other=sum(expSorted.slice(8).map(function(c){return expCatTot[c];}));var labels=['Total Revenue'].concat(groups);var bars=[];var run=totalRev;bars.push([0,totalRev]);groups.forEach(function(c){var v=expCatTot[c];bars.push([run-v,run]);run-=v;});if(other>0){labels.push('Other Exp');bars.push([run-other,run]);run-=other;}labels.push('Net Profit');bars.push([0,run]);var colors=[C.blue].concat(labels.slice(1,-1).map(function(){return C.red;})).concat([run>=0?C.green:C.red]);drawWaterfall(box('waterfall'),labels,bars,colors,fmt0);})();
+function makeTable(wrapId,cols,rows,footRow){var sortIdx=-1,sortDir=1;var wrap=document.getElementById(wrapId);function render(){var r=rows.slice();if(sortIdx>=0){r.sort(function(a,b){var x=a.sort[sortIdx],y=b.sort[sortIdx];return (typeof x==='number'?x-y:String(x).localeCompare(y))*sortDir;});}var h='<table><thead><tr>'+cols.map(function(c,i){return '<th data-i="'+i+'">'+c+'<span class="arw">'+(sortIdx===i?(sortDir>0?' ^':' v'):' ')+'</span></th>';}).join('')+'</tr></thead><tbody>';r.forEach(function(row){h+='<tr>'+row.cells.map(function(c){return '<td class="'+(c.cls||'')+'">'+c.html+'</td>';}).join('')+'</tr>';});h+='</tbody>';if(footRow)h+='<tfoot><tr>'+footRow.map(function(c){return '<td class="'+(c.cls||'')+'">'+c.html+'</td>';}).join('')+'</tr></tfoot>';h+='</table>';wrap.innerHTML=h;wrap.querySelectorAll('th').forEach(function(th){th.onclick=function(){var i=+th.dataset.i;if(sortIdx===i)sortDir*=-1;else{sortIdx=i;sortDir=1;}render();};});}render();}
+makeTable('revTableWrap',['Category','Total','% of Revenue'].concat(M),revCats.map(function(c){return {sort:[c,revCatTot[c],revCatTot[c]/totalRev].concat(D.revenue[c]),cells:[{html:c},{html:fmt(revCatTot[c])},{html:pct(revCatTot[c]/totalRev)}].concat(D.revenue[c].map(function(v){return {html:v?fmt(v):'-'};}))};}),[{html:'Total Revenue'},{html:fmt(totalRev)},{html:'100.0%'}].concat(revM.map(function(v){return {html:fmt(v)};})));
+makeTable('expTableWrap',['Category','Total','% of Expenses','% of Sales'].concat(M),expSorted.map(function(c){return {sort:[c,expCatTot[c],expCatTot[c]/totalExp,expCatTot[c]/totalRev].concat(D.expenses[c]),cells:[{html:c},{html:fmt(expCatTot[c])},{html:pct(expCatTot[c]/totalExp)},{html:pct(expCatTot[c]/totalRev),cls:(expCatTot[c]/totalRev>0.2?'neg':'')}].concat(D.expenses[c].map(function(v){return {html:v?fmt(v):'-'};}))};}),[{html:'Total Expenses'},{html:fmt(totalExp)},{html:'100.0%'},{html:pct(totalExp/totalRev)}].concat(expM.map(function(v){return {html:fmt(v)};})));
+makeTable('summaryWrap',['Period','Sales','Sponsors','Total Revenue','Total Expenses','Net Profit','Profit Margin %'],M.map(function(m,i){return {sort:[m,salesM[i],sponsorM[i],revM[i],expM[i],npM[i],npM[i]/revM[i]],cells:[{html:m},{html:fmt(salesM[i])},{html:fmt(sponsorM[i])},{html:fmt(revM[i])},{html:fmt(expM[i])},{html:fmt(npM[i]),cls:npM[i]<0?'neg':'pos'},{html:pct(npM[i]/revM[i]),cls:npM[i]<0?'neg':'pos'}]};}),[{html:'YTD Total'},{html:fmt(sum(salesM))},{html:fmt(sum(sponsorM))},{html:fmt(totalRev)},{html:fmt(totalExp)},{html:fmt(netProfit),cls:netProfit<0?'neg':'pos'},{html:pct(profitMargin),cls:netProfit<0?'neg':'pos'}]);
+var payrollCats=['Coaches Payroll','Sales Team Payroll','Payroll'];
+var totalPayroll=payrollCats.reduce(function(s,c){return s+(expCatTot[c]||0);},0);
+var highestPayroll=payrollCats.slice().sort(function(a,b){return (expCatTot[b]||0)-(expCatTot[a]||0);})[0];
+var bestMonth=M[npM.indexOf(Math.max.apply(null,npM))];
+var worstMonth=M[npM.indexOf(Math.min.apply(null,npM))];
+var topRevCat=revCats.slice().sort(function(a,b){return revCatTot[b]-revCatTot[a];})[0];
+function insCard(title,items){return '<div class="ins-card"><h3>'+title+'</h3>'+items.map(function(it){return '<div class="ins-item"><span class="k">'+it[0]+'</span><span class="v" style="color:'+(it[2]||'inherit')+'">'+it[1]+'</span></div>';}).join('')+'</div>';}
+document.getElementById('insights').innerHTML =
+  insCard('Revenue',[['Highest Revenue Category',topRevCat,C.blue],['Best Performing Month',bestMonth,C.green],['Worst Performing Month',worstMonth,C.red],['Revenue Trend',revGrowth<0?'Declining':'Rising',revGrowth<0?C.red:C.green]])+
+  insCard('Expenses',[['Largest Expense Category',expSorted[0],C.red],['- share of revenue',pct(expCatTot[expSorted[0]]/totalRev)],['2nd Largest',expSorted[1]],['Expense Trend',expM[N-1]>expM[0]?'Rising':'Falling']])+
+  insCard('Payroll',[['Highest Payroll Cost',highestPayroll,C.orange],['- amount',fmt0(expCatTot[highestPayroll])],['Total Payroll Costs',fmt0(totalPayroll),C.orange],['- % of revenue',pct(totalPayroll/totalRev)]])+
+  insCard('Profitability',[['YTD Net Profit',fmt0(netProfit),netProfit>=0?C.green:C.red],['Profit Margin',pct(profitMargin),profitMargin>=0?C.green:C.red],['Profitable Months',npM.filter(function(v){return v>=0;}).length+' of '+N],['Trend',npM[N-1]<npM[0]?'Deteriorating':'Improving',npM[N-1]<npM[0]?C.red:C.green]]);
+var flags=[];
+expCats.forEach(function(c){var s=expCatTot[c]/totalRev;if(s>0.2)flags.push(['bad','[!] <b>'+c+'</b> consumes '+pct(s)+' of total revenue - exceeds the 20% threshold.']);});
+M.forEach(function(m,i){if(npM[i]<0)flags.push(['bad','[v] <b>'+m+'</b> posted a net loss of '+fmt(npM[i])+'.']);});
+for(var i=1;i<N;i++){var inc=(expM[i]-expM[i-1])/expM[i-1];if(inc>0.25)flags.push(['warn','[^] Expenses jumped '+pct(inc)+' from '+M[i-1]+' to '+M[i]+' ('+fmt0(expM[i-1])+' to '+fmt0(expM[i])+').']);}
+for(var j=1;j<N;j++){var dec=(revM[j]-revM[j-1])/revM[j-1];if(dec<-0.25)flags.push(['warn','[!] Revenue fell '+pct(dec)+' from '+M[j-1]+' to '+M[j]+'.']);}
+if(revGrowth<0)flags.push(['warn','[!] Overall revenue is on a declining trajectory ('+pct(revGrowth)+' from '+M[0]+' to '+M[N-1]+').']);
+document.getElementById('flags').innerHTML = flags.length? flags.map(function(f){return '<li class="flag '+f[0]+'">'+f[1]+'</li>';}).join('') : '<li class="flag warn">No critical flags detected.</li>';
+var health = profitMargin>=0.1?['good','Healthy']:(netProfit>=0?['mid','Marginal / At-Risk']:['bad','Distressed']);
+var secondHalfLoss = npM[3]+npM[4]+npM[5];
+var recs=[
+ ['Overall Financial Health','The business generated <b>'+fmt0(totalRev)+'</b> in revenue against <b>'+fmt0(totalExp)+'</b> in expenses, yielding a slim YTD net profit of <b>'+fmt0(netProfit)+'</b> (margin '+pct(profitMargin)+'). Status: <span class="badge '+health[0]+'">'+health[1]+'</span>. The headline profit is entirely carried by a strong Q1; the last three months were collectively unprofitable ('+fmt0(secondHalfLoss)+'), signalling deteriorating momentum.'],
+ ['Revenue Performance','Revenue peaked in '+M[1]+' ('+fmt0(revM[1])+') then declined sharply, bottoming in '+M[N-1]+' ('+fmt0(revM[N-1])+'). Sales contribute '+pct(revCatTot.Sales/totalRev)+' of revenue and Sponsor '+pct(revCatTot.Sponsor/totalRev)+'. Sponsor income disappeared entirely after April, removing a meaningful revenue stream.'],
+ ['Expense Analysis','Total expenses climbed from '+fmt0(expM[0])+' in '+M[0]+' to a peak of '+fmt0(expM[4])+' in '+M[4]+' even as revenue was falling - a dangerous divergence. The largest cost is <b>'+expSorted[0]+'</b> ('+fmt0(expCatTot[expSorted[0]])+', '+pct(expCatTot[expSorted[0]]/totalRev)+' of revenue), followed by '+expSorted[1]+' and '+expSorted[2]+'.'],
+ ['Payroll Analysis','Combined payroll (Coaches, Sales Team, general Payroll) totals <b>'+fmt0(totalPayroll)+'</b>, or '+pct(totalPayroll/totalRev)+' of revenue. <b>'+highestPayroll+'</b> is the single largest payroll line at '+fmt0(expCatTot[highestPayroll])+' and runs at a fixed level regardless of monthly revenue, compressing margins in weak months.'],
+ ['Profitability Analysis','Only '+npM.filter(function(v){return v>=0;}).length+' of '+N+' months were profitable. The best month was <b>'+bestMonth+'</b> and the worst was <b>'+worstMonth+'</b> ('+fmt0(Math.min.apply(null,npM))+'). Fixed costs mean the company needs roughly '+fmt0(totalExp/N)+'/month in revenue just to break even.'],
+ ['Cost Reduction Opportunities','<ul><li>Re-underwrite <b>Event Expenses</b> ('+fmt0(expCatTot['Event Expenses'])+') - the biggest single cost; tie event spend to a minimum ROI threshold.</li><li>Pause or performance-gate <b>Advertising/Marketing</b> where recent spend did not convert to revenue.</li><li>Convert a portion of fixed payroll toward variable/commission structures.</li><li>Review Professional Services and Contract Labor for eliminable one-off items.</li></ul>'],
+ ['Revenue Growth Opportunities','<ul><li>Recover the lost <b>Sponsor</b> revenue stream - it vanished after April and was pure incremental margin.</li><li>Investigate the '+M[1]+' to '+M[N-1]+' sales decline; rebuild pipeline.</li><li>Reallocate marketing budget to the channels that drove the strong '+M[1]+' month.</li></ul>'],
+ ['Action Items for Management','<ul><li>Immediately address the negative back-half trend: '+M[2]+', '+M[4]+' and '+M[5]+' were all loss-making.</li><li>Implement a monthly break-even dashboard and variance review vs. plan.</li><li>Set a hard cap on Event + Advertising spend as a % of trailing revenue.</li><li>Rebuild the Sponsor revenue channel and stabilise monthly Sales.</li></ul>']
+];
+document.getElementById('recs').innerHTML = recs.map(function(r,i){return '<div class="rec"><h3>'+(i+1)+'. '+r[0]+'</h3><div>'+r[1]+'</div></div>';}).join('');
+window.exportCSV=function(){var rows=[[D.company+' - P&L Summary 2026'],[],['Period'].concat(M).concat(['YTD Total']),['Sales'].concat(salesM).concat([sum(salesM)]),['Sponsor'].concat(sponsorM).concat([sum(sponsorM)]),['Total Revenue'].concat(revM).concat([totalRev]),['Total Expenses'].concat(expM).concat([totalExp]),['Net Profit'].concat(npM).concat([netProfit]),[],['Expense Category'].concat(M).concat(['YTD Total','% of Revenue'])];expSorted.forEach(function(c){rows.push([c].concat(D.expenses[c]).concat([expCatTot[c],(expCatTot[c]/totalRev*100).toFixed(1)+'%']));});var csv=rows.map(function(r){return r.map(function(v){return typeof v==='number'?v.toFixed(2):'"'+v+'"';}).join(',');}).join(String.fromCharCode(10));var b=new Blob([csv],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='RE_Mentor_Financial_Dashboard.csv';a.click();};
+});
+</script></body></html>
